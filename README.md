@@ -1,5 +1,8 @@
 # GTA VI Local Music Player Mod
 
+Plays local MP3s from `<gamedir>\mods\local-music\music\` in GTA VI, starting its audio bridge
+automatically. Maintained by [@Draythianna](https://github.com/Draythianna).
+
 A VIper mod for GTA VI that plays your own MP3 files from a local folder while driving in-game. No Spotify Premium, no internet connection needed — fully offline.
 
 ## Features
