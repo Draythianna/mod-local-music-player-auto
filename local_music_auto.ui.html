@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Local Music Settings</title>
+<style>
+  :root {
+    --surface: rgba(255, 255, 255, 0.04);
+    --surface-hi: rgba(255, 255, 255, 0.07);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-hi: rgba(255, 255, 255, 0.18);
+    --text: #f4f6fb;
+    --text-dim: #9aa4bf;
+    --text-muted: #687391;
+    --pink: #ff3e8a;
+    --amber: #ff9a44;
+    --cyan: #22d3ee;
+    --green: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: transparent;
+    color: var(--text);
+    font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    padding: 2px;
+  }
+  .stack { display: flex; flex-direction: column; gap: 11px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 13px 14px;
+  }
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+    margin-bottom: 10px;
+  }
+  .top-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .toggle-copy strong { display: block; font-size: 12.5px; font-weight: 600; }
+  .toggle-copy span { font-size: 11.5px; color: var(--text-dim); }
+  .switch { position: relative; display: inline-flex; align-items: center; cursor: pointer; flex-shrink: 0; }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .track {
+    width: 38px; height: 21px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--border-hi);
+    position: relative;
+    transition: background 0.18s ease;
+  }
+  .thumb {
+    position: absolute; top: 2px; left: 2px;
+    width: 15px; height: 15px; border-radius: 50%;
+    background: #fff;
+    transition: transform 0.18s ease;
+  }
+  .switch input:checked + .track {
+    background: linear-gradient(135deg, var(--pink), var(--amber));
+    border-color: transparent;
+  }
+  .switch input:checked + .track .thumb { transform: translateX(17px); }
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 2px 0;
+  }
+  .preset-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: end;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  input[type="text"], select {
+    width: 100%;
+    background: rgba(10, 12, 19, 0.85);
+    border: 1px solid var(--border-hi);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 7px 10px;
+    font-size: 12.5px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  input[type="text"]:focus, select:focus { border-color: var(--pink); }
+  .hint-bar {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    background: rgba(34, 211, 238, 0.06);
+    border: 1px solid rgba(34, 211, 238, 0.18);
+    border-radius: 9px;
+    padding: 8px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .hint-bar code {
+    color: var(--cyan);
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 11px;
+  }
+  details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 14px;
+  }
+  details.hidden { display: none; }
+  summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .sum-left { display: flex; align-items: center; gap: 8px; }
+  .sum-title {
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-size: 11px;
+    color: var(--cyan);
+  }
+  .badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text-dim);
+  }
+  .badge.mod {
+    background: rgba(255, 62, 138, 0.16);
+    color: var(--pink);
+  }
+  .sum-chevron { color: var(--text-muted); font-size: 14px; font-weight: 700; }
+  details[open] .sum-chevron { color: var(--cyan); }
+  details[open] summary { margin-bottom: 10px; }
+  .bind-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 10px;
+  }
+  @media (max-width: 560px) {
+    .bind-list, .preset-bar { grid-template-columns: 1fr; }
+  }
+  .bind-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(10, 12, 19, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .bind-row:hover {
+    background: rgba(10, 12, 19, 0.72);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+  .bind-row.hidden { display: none; }
+  .bind-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mod-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .bind-row.modified .mod-dot { opacity: 1; }
+  .bind-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .key-btn {
+    min-width: 78px;
+    max-width: 148px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border-hi);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+  }
+  .key-btn:hover {
+    border-color: var(--cyan);
+    background: rgba(34, 211, 238, 0.1);
+  }
+  .key-btn.unbound {
+    color: var(--text-muted);
+    font-style: italic;
+    font-weight: 500;
+  }
+  .key-btn.capturing {
+    min-width: 120px;
+    border-color: var(--pink);
+    background: rgba(255, 62, 138, 0.18);
+    color: #fff;
+    animation: pulse 1s infinite alternate;
+  }
+  @keyframes pulse {
+    from { box-shadow: 0 0 0 0 rgba(255, 62, 138, 0.45); }
+    to { box-shadow: 0 0 0 4px rgba(255, 62, 138, 0.05); }
+  }
+  .clear-btn {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .clear-btn:hover {
+    color: var(--pink);
+    background: rgba(255, 62, 138, 0.12);
+    border-color: rgba(255, 62, 138, 0.3);
+  }
+  .empty-search {
+    display: none;
+    text-align: center;
+    padding: 18px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+  }
+  .empty-search.visible { display: block; }
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 2px;
+    flex-wrap: wrap;
+  }
+  .status { font-size: 12px; color: var(--text-muted); }
+  .status.ok { color: var(--green); }
+  .actions { display: flex; gap: 8px; }
+  button.btn-primary, button.btn-ghost {
+    border: none;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.15s ease, transform 0.1s ease, background 0.15s ease;
+  }
+  button.btn-primary:active, button.btn-ghost:active { transform: translateY(1px); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--pink), var(--amber));
+    color: #fff;
+  }
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-hi);
+    color: var(--text-dim);
+  }
+  .btn-ghost:hover { color: var(--text); background: rgba(255, 255, 255, 0.1); }
+</style>
+</head>
+<body>
+  <div class="stack">
+    <div class="card top-controls">
+      <div class="section-title">Local Music</div>
+
+      <div class="toggle-row">
+        <div class="toggle-copy">
+          <strong>Start the music bridge automatically</strong>
+          <span>Extract the bridge files and launch it when the game starts</span>
+        </div>
+        <label class="switch">
+          <input id="launch_bridge" type="checkbox" checked />
+          <span class="track"><span class="thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-copy">
+          <strong>Hide the terminal</strong>
+          <span>Run the bridge without a console window. It pauses and exits when the game closes.</span>
+        </div>
+        <label class="switch">
+          <input id="hide_terminal" type="checkbox" checked />
+          <span class="track"><span class="thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-copy">
+          <strong>Show "Now Playing" toasts</strong>
+          <span>Pop up the song title on screen when the track changes</span>
+        </div>
+        <label class="switch">
+          <input id="show_now_playing" type="checkbox" checked />
+          <span class="track"><span class="thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-copy">
+          <strong>Show help hints</strong>
+          <span>Hints like "tune the radio wheel to your station first" when a music key does nothing</span>
+        </div>
+        <label class="switch">
+          <input id="show_hints" type="checkbox" checked />
+          <span class="track"><span class="thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-copy">
+          <strong>Shuffle</strong>
+          <span>Play tracks in random order instead of file-name order</span>
+        </div>
+        <label class="switch">
+          <input id="shuffle" type="checkbox" checked />
+          <span class="track"><span class="thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="preset-bar">
+        <div class="field">
+          <label for="mode">Play music when</label>
+          <select id="mode">
+            <option value="station">The radio wheel is tuned to the bound station</option>
+            <option value="off">The radio wheel is set to Radio OFF</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="station_hash">Bound station hash</label>
+          <input id="station_hash" type="text" placeholder="0x00000000 (bind in-game with Ctrl+Up)" />
+        </div>
+      </div>
+    </div>
+
+    <div class="hint-bar">
+      <span>Changes apply the next time the game starts.</span>
+      <span>Put your MP3s in <code>mods\local-music\music</code></span>
+    </div>
+
+    <div class="footer">
+      <span id="status" class="status">Saved to <code>mods/local_music.toml</code></span>
+      <div class="actions">
+        <button type="button" class="btn-primary" id="saveBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const parseBool = (v, d) => {
+    if (v === undefined || v === null || String(v).trim() === "") return d;
+    const t = String(v).trim().toLowerCase();
+    if (["false", "0", "no", "off"].includes(t)) return false;
+    if (["true", "1", "yes", "on"].includes(t)) return true;
+    return d;
+  };
+
+  function applyConfig(parsed) {
+    const mod = (parsed && parsed.mod) || {};
+    $("launch_bridge").checked = parseBool(mod.launch_bridge, true);
+    $("hide_terminal").checked = parseBool(mod.hide_terminal, true);
+    $("show_now_playing").checked = parseBool(mod.show_now_playing, true);
+    $("shuffle").checked = parseBool(mod.shuffle, true);
+    $("show_hints").checked = parseBool(mod.show_hints, true);
+    const mode = String(mod.mode || "station").trim().toLowerCase();
+    $("mode").value = mode === "off" ? "off" : "station";
+    $("station_hash").value = mod.station_hash !== undefined && mod.station_hash !== null ? String(mod.station_hash) : "";
+  }
+
+  $("saveBtn").addEventListener("click", () => {
+    const mod = {
+      launch_bridge: $("launch_bridge").checked,
+      hide_terminal: $("hide_terminal").checked,
+      show_now_playing: $("show_now_playing").checked,
+      shuffle: $("shuffle").checked,
+      show_hints: $("show_hints").checked,
+      mode: $("mode").value,
+    };
+    const h = $("station_hash").value.trim();
+    if (h) mod.station_hash = h;
+    window.viperMod.saveParsed({ mod });
+    const st = $("status");
+    st.textContent = "Settings applied!";
+    st.className = "status ok";
+    setTimeout(() => {
+      st.innerHTML = "Saved to <code>mods/local_music.toml</code>";
+      st.className = "status";
+    }, 2200);
+  });
+
+  applyConfig({});
+  window.viperMod.onConfig((_raw, parsed) => applyConfig(parsed));
+</script>
+</body>
+</html>
