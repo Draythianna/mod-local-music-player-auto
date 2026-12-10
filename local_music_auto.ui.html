@@ -398,7 +398,7 @@
     </div>
 
     <div class="footer">
-      <span id="status" class="status">Saved to <code>mods/local_music.toml</code></span>
+      <span id="status" class="status">Saved to <code>mods/local_music_auto.toml</code></span>
       <div class="actions">
         <button type="button" class="btn-primary" id="saveBtn">Save Settings</button>
       </div>
@@ -443,7 +443,7 @@
     st.textContent = "Settings applied!";
     st.className = "status ok";
     setTimeout(() => {
-      st.innerHTML = "Saved to <code>mods/local_music.toml</code>";
+      st.innerHTML = "Saved to <code>mods/local_music_auto.toml</code>";
       st.className = "status";
     }, 2200);
   });

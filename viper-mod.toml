@@ -1,0 +1,9 @@
+# What the VIper marketplace needs to know about this mod. The version is the one in Cargo.toml.
+id = "local-music-player-auto"
+dll = "local_music_auto.dll"
+name = "Local Music Player (Auto-Bridge)"
+description = "Plays your own MP3s in GTA VI, only while the radio wheel is on your chosen station. Starts its own audio bridge, hides the console, exits with the game, shuffles, and has a settings panel."
+license = "GPL-3.0-or-later"
+abi = 2
+ui = "local_music_auto.ui.html"
+thumbnail = "thumbnail.jpg"
