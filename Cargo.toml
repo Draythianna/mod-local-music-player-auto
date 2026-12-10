@@ -1,0 +1,27 @@
+[package]
+name = "local-music"
+description = "VIper mod: local music player - plays MP3s from a music folder"
+version = "0.1.3"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace]
+
+[lib]
+name = "local_music"
+crate-type = ["cdylib"]
+
+[dependencies]
+viper = { path = "../../../crates/viper" }
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1
+debug = false
+strip = true

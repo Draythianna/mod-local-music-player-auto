@@ -1,0 +1,28 @@
+# Copy next to local_music.dll as mods\local-music.toml (or merge into viper.toml).
+
+[mod]
+# Which radio-wheel selection lets the music play (it always needs you to be in a vehicle):
+#   "station" - Play only while the wheel is tuned to `station_hash`.
+#               Bind in-game: get in a car, tune to the station you want, press Ctrl+Up.
+#   "off"     - Play only while the wheel is set to Radio OFF.
+mode = "station"
+station_hash = 0x00000000
+
+# Extract the bridge files into mods\local-music\ and start run_bridge.bat when the mod starts
+# (skipped if a bridge is already running). Set to false to start the bridge yourself.
+launch_bridge = true
+
+# Run the bridge with no console window (on by default). Set to false to see its terminal.
+# With the terminal hidden, the bridge still exits on its own when the game closes.
+hide_terminal = true
+
+# Show a "Now Playing: <track>" toast when the song changes (only while the radio is selected).
+show_now_playing = true
+
+# Play tracks in random order (on by default). Set to false to play them in file-name order.
+# Either way the next track starts by itself when one ends.
+shuffle = true
+
+# Show help hints such as "tune the radio wheel to your Local Music station first".
+# Set to false to hide them (confirmations like "override on" still show).
+show_hints = true
