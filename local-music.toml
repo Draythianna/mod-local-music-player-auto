@@ -1,4 +1,4 @@
-# Copy next to local_music.dll as mods\local-music.toml (or merge into viper.toml).
+# Copy next to local_music_auto.dll as mods\local_music_auto.toml (or merge into viper.toml).
 
 [mod]
 # Which radio-wheel selection lets the music play (it always needs you to be in a vehicle):

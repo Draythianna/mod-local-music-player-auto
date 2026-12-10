@@ -13,22 +13,26 @@ name = "local-music"
 version = "0.1.3"
 dependencies = [
  "viper",
+ "viper-rt",
 ]
 
 [[package]]
 name = "viper"
-version = "0.2.21"
+version = "0.2.25"
+source = "git+https://github.com/viper-community/viper?rev=aa18256e3c71914611f2b8a10b905bcfebcb8126#aa18256e3c71914611f2b8a10b905bcfebcb8126"
 dependencies = [
  "viper-rt",
 ]
 
 [[package]]
 name = "viper-layout"
-version = "0.2.21"
+version = "0.2.25"
+source = "git+https://github.com/viper-community/viper?rev=aa18256e3c71914611f2b8a10b905bcfebcb8126#aa18256e3c71914611f2b8a10b905bcfebcb8126"
 
 [[package]]
 name = "viper-rt"
-version = "0.2.21"
+version = "0.2.25"
+source = "git+https://github.com/viper-community/viper?rev=aa18256e3c71914611f2b8a10b905bcfebcb8126#aa18256e3c71914611f2b8a10b905bcfebcb8126"
 dependencies = [
  "libm",
  "viper-layout",

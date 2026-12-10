@@ -9,11 +9,12 @@ publish = false
 [workspace]
 
 [lib]
-name = "local_music"
+name = "local_music_auto"
 crate-type = ["cdylib"]
 
 [dependencies]
-viper = { path = "../../../crates/viper" }
+viper = { git = "https://github.com/viper-community/viper", rev = "aa18256e3c71914611f2b8a10b905bcfebcb8126" }
+viper-rt = { git = "https://github.com/viper-community/viper", rev = "aa18256e3c71914611f2b8a10b905bcfebcb8126" }
 
 [profile.dev]
 panic = "abort"

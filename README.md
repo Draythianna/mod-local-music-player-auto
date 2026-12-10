@@ -29,12 +29,12 @@ This mod uses the [VIper modding framework](https://gitlab.com/viper-mods-group/
 ## Installation
 1. Download VIper from [GitLab releases](https://gitlab.com/viper-mods-group/viper/-/releases)
 2. Extract `viper.exe` into your GTA VI game folder
-3. Copy `local_music.dll` into `<game folder>\mods\`
-4. (Optional) Copy `local-music.toml` into `<game folder>\mods\` to change the radio mode or turn off the automatic bridge launch
+3. Copy `local_music_auto.dll` into `<game folder>\mods\`
+4. (Optional) Copy `local-music.toml` into `<game folder>\mods\` as `local_music_auto.toml` to change the radio mode or turn off the automatic bridge launch
 5. Run `viper.exe` → click Play. On first start the mod extracts the bridge files into `<game folder>\mods\local-music\` and starts the bridge in the background (set `hide_terminal = false` to see its window)
 6. Put your MP3 files in `<game folder>\mods\local-music\music\` and restart the bridge (close its window and relaunch the game, or run `run_bridge.bat` yourself)
 
-The extracted `run_bridge.bat` and `local-music-bridge.py` are overwritten with the embedded copies when they differ, so don't edit them there. Set `launch_bridge = false` in `local-music.toml` to start the bridge yourself instead, and `hide_terminal = false` to run it in a visible console window. With the terminal hidden, a bridge that fails to start (for example, no Python and no internet) leaves no visible error; set `hide_terminal = false` to see why. A visible console always waits for a key press when the bridge exits, so you can read its output. Set `show_hints = false` to hide the help hints (such as "tune the radio wheel to your station first"). Set `show_now_playing = false` to turn off the "Now Playing" toasts. Tracks play in random order by default and the next one starts when a track ends; set `shuffle = false` to play them in file-name order.
+The extracted `run_bridge.bat` and `local-music-bridge.py` are overwritten with the embedded copies when they differ, so don't edit them there. Set `launch_bridge = false` in `local_music_auto.toml` to start the bridge yourself instead, and `hide_terminal = false` to run it in a visible console window. With the terminal hidden, a bridge that fails to start (for example, no Python and no internet) leaves no visible error; set `hide_terminal = false` to see why. A visible console always waits for a key press when the bridge exits, so you can read its output. Set `show_hints = false` to hide the help hints (such as "tune the radio wheel to your station first"). Set `show_now_playing = false` to turn off the "Now Playing" toasts. Tracks play in random order by default and the next one starts when a track ends; set `shuffle = false` to play them in file-name order.
 
 ## Controls
 | Key/Button | Action |
@@ -56,13 +56,13 @@ Music only plays while you are in a vehicle **and** the radio wheel is on the se
 ### Override
 `Ctrl+↓` plays the music outside the radio wheel — on foot, or in a vehicle with the wheel on OFF or your music station — and keeps the controls working. It never plays over a real game station: pressing it while one is playing shows a hint instead, and tuning to a game station while it's on cancels it and pauses the music.
 
-If you'd rather use the Radio OFF slot, copy `local-music.toml` to `<game folder>\mods\` and set `mode = "off"`.
+If you'd rather use the Radio OFF slot, copy `local-music.toml` to `<game folder>\mods\local_music_auto.toml` and set `mode = "off"`.
 
 ## Building from source
 ```sh
 cd mods/examples/local-music
 cargo build --release
-# -> target/x86_64-pc-windows-msvc/release/local_music.dll
+# -> target/x86_64-pc-windows-msvc/release/local_music_auto.dll
 ```
 `run_bridge.bat`, `local-music-bridge.py` and `README.md` in the crate folder are embedded into the DLL at build time, so they must be present when you build.
 
