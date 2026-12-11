@@ -18,13 +18,13 @@ A VIper mod for GTA VI that plays your own MP3 files from a local folder while d
 This mod uses the [VIper modding framework](https://gitlab.com/viper-mods-group/viper) and communicates with a Python companion bridge via files:
 
 1. **In-game mod (Rust DLL)** — handles hotkeys and the radio wheel, sends commands to the bridge. The bridge files are embedded in the DLL: on start it writes `run_bridge.bat`, `local-music-bridge.py` and this README into `mods\local-music\` and starts the bridge with no console window (unless one is already running). The bridge pauses and exits by itself when the game closes.
-2. **Bridge (Python script)** — plays MP3s using Windows MCI, reports current track. `run_bridge.bat` installs Python 3.12 for the current user first if it isn't already installed.
+2. **Bridge (Python script)** — plays MP3s using Windows MCI, reports current track. If Python 3 isn't installed, `run_bridge.bat` asks first (a Yes/No box, which shows even with the console hidden) before installing Python 3.12 for the current user. Choosing No installs nothing, and you're asked again the next time the bridge starts without Python.
 
 ## Requirements
 - GTA VI (Xbox Series build 1.0.2.1) on PC
 - [VIper](https://gitlab.com/viper-mods-group/viper) v0.2.12+
 - Windows 10/11
-- Python 3.x — installed automatically by `run_bridge.bat` if missing
+- Python 3.x — if it's missing, `run_bridge.bat` offers to install it and only does so if you say Yes
 
 ## Installation
 1. Download VIper from [GitLab releases](https://gitlab.com/viper-mods-group/viper/-/releases)
