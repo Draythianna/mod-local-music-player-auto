@@ -1,6 +1,15 @@
 # Changelog
 
-Public releases are v0.1.1, v0.1.2 and v0.1.3. The four-part versions (v0.1.1.1, v0.1.2.2 and so on) are the steps in between.
+Public releases are v0.1.1, v0.1.2, v0.1.3 and v0.1.4. The four-part versions (v0.1.1.1, v0.1.2.2 and so on) are the steps in between.
+
+## v0.1.4
+
+(Automatic) loads bridge, plays local music in `<gamedir>\mods\local-music\music`. `Ctrl+Up` binds to radio (may want to mute media/music), `Ctrl+Down` forces mode walking, `Shift`+arrow keys right and left skip songs, `Shift`+down off. Now asks before installing Python.
+
+- Python is no longer installed automatically. If Python 3 isn't found, `run_bridge.bat` asks first with a Yes/No message box, which shows even with the terminal hidden. Yes downloads and installs Python 3.12 for the current user, as before. No installs nothing, and the question comes back the next time the bridge starts without Python.
+- With the terminal hidden, a failed Python download or install now shows an OK message box instead of failing silently.
+- Build and store packaging: added `.cargo/config.toml` (links the DLL with no entry point, which VIper requires), `viper-mod.toml`, and VIper as a pinned git dependency. The library and DLL are now named `local_music_auto`.
+- The settings panel and docs now use `local_music_auto.toml` and `local_music_auto.dll`, so the panel saves to the file the mod actually reads.
 
 ## v0.1.3
 
