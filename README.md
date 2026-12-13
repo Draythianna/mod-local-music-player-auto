@@ -69,6 +69,9 @@ cargo build --release
 
 ## Credits
 - **VIper modding framework** by [viper-community](https://gitlab.com/viper-mods-group/viper) (GPL-3.0) — the mod loader, Rust SDK, and patcher
+- **Anna (𝕯𝖗𝖆𝖞𝖙𝖍𝖎)** (`@draythianna.com`, [Discord](https://discord.com/users/1076323113899409500), [GitHub](https://github.com/Draythianna)) — auto-bridge maintainer & edits
+- **DrTai** (`@dr.tai`, [Discord](https://discord.com/users/559276036945084417), [GitHub](https://github.com/whovswho802-lang)) — original Local Music Player author
+
 - **Spotify Radio mod** by viper-community — original IPC protocol and mod structure that this mod is based on, and the radio wheel detection
 - **VIctory** (Xbox emulator) by [Marvisak](https://github.com/Marvisak/VIctory) and [trustno1-coder](https://github.com/trustno1-coder/VIctory-NVIDIA)
 - **rpf9-audio** by [jaylikesbunda](https://github.com/jaylikesbunda/rpf9-audio) — audio format research
