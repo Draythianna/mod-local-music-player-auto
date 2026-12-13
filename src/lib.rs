@@ -331,6 +331,9 @@ struct Shared {
     shuffle: bool,
     /// Show help hints ("tune to your station first" and similar).
     show_hints: bool,
+    /// React to the game's INPUT_CONTEXT control as a play/pause button. On keyboard and mouse that
+    /// control can be a key such as the right arrow, so it can be switched off.
+    controller_play_pause: bool,
     /// Manual override: play outside the radio wheel unless a game station is playing.
     override_on: bool,
 }
@@ -350,6 +353,7 @@ impl Shared {
             show_now_playing: true,
             shuffle: true,
             show_hints: true,
+            controller_play_pause: false,
             override_on: false,
         }
     }
@@ -376,6 +380,9 @@ impl Shared {
         }
         if let Some(b) = s.get_bool("show_hints") {
             self.show_hints = b;
+        }
+        if let Some(b) = s.get_bool("controller_play_pause") {
+            self.controller_play_pause = b;
         }
     }
 
@@ -514,7 +521,7 @@ fn register(m: &mut Mod) {
 
     {
         let s = shared.clone();
-        m.action("music_next", Chord::new(Key::Right).shift(), move |g| {
+        m.action("music_next", Chord::new(Key::Period).shift(), move |g| {
             if !s.borrow().require_radio(g) {
                 return Ok(());
             }
@@ -526,7 +533,7 @@ fn register(m: &mut Mod) {
 
     {
         let s = shared.clone();
-        m.action("music_prev", Chord::new(Key::Left).shift(), move |g| {
+        m.action("music_prev", Chord::new(Key::Comma).shift(), move |g| {
             if !s.borrow().require_radio(g) {
                 return Ok(());
             }
@@ -537,7 +544,7 @@ fn register(m: &mut Mod) {
     }
 
     // Stop is always allowed.
-    m.action("music_stop", Chord::new(Key::Down).shift(), move |g| {
+    m.action("music_stop", Key::Comma, move |g| {
         send_cmd(g, "stop");
         viper::log!("Music stopped");
         Ok(())
@@ -617,9 +624,12 @@ fn register(m: &mut Mod) {
                     send_cmd(g, "pause");
                 }
                 viper::log!(
-                    "local-music: started (mode={}, station=0x{:08X})",
+                    "local-music: started (mode={}, station=0x{:08X}, controller_play_pause={}, shuffle={}, show_hints={})",
                     st.mode.as_str(),
-                    st.station_hash
+                    st.station_hash,
+                    st.controller_play_pause,
+                    st.shuffle,
+                    st.show_hints
                 );
             }
 
@@ -640,7 +650,11 @@ fn register(m: &mut Mod) {
                     st.ctrl_was_pressed = pressed;
                     // Only act in a vehicle (or with the override on), so the context button on
                     // foot is otherwise untouched.
-                    if just_pressed && (st.in_vehicle || st.override_on) && st.require_radio(g) {
+                    if just_pressed
+                        && st.controller_play_pause
+                        && (st.in_vehicle || st.override_on)
+                        && st.require_radio(g)
+                    {
                         let (_, playing) = read_state(g);
                         if playing {
                             send_cmd(g, "pause");

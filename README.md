@@ -7,7 +7,7 @@ A VIper mod for GTA VI that plays your own MP3 files from a local folder while d
 
 ## Features
 - 🎵 Plays MP3 files from `mods\local-music\music\`
-- ⌨️ Keyboard hotkeys: `.` (play/pause), `Shift+→` (next), `Shift+←` (prev), `Shift+↓` (stop)
+- ⌨️ Keyboard hotkeys: `.` (play/pause), `Shift+.` i.e. `>` (next), `Shift+,` i.e. `<` (prev), `,` (stop)
 - 🎮 Controller support: uses the game's `INPUT_CONTEXT` button (interact button)
 - 📺 "Now Playing" notifications in-game
 - 🔄 Auto-loops through all tracks
@@ -40,9 +40,10 @@ The extracted `run_bridge.bat` and `local-music-bridge.py` are overwritten with 
 | Key/Button | Action |
 |---|---|
 | `.` (Period) or Context button | Play / Pause (radio must be selected) |
-| `Shift+→` | Next track (radio must be selected) |
-| `Shift+←` | Previous track (radio must be selected) |
-| `Shift+↓` | Stop |
+| `Shift+.` (`>`) | Next track (radio must be selected) |
+| `Shift+,` (`<`) | Previous track (radio must be selected) |
+| `,` (Comma) | Stop |
+| Context button (controller) | Play / Pause in a vehicle or with the override on. Turn it off with `controller_play_pause = false` if a keyboard key is bound to it |
 | `Ctrl+↑` | Bind the station the radio wheel is currently on as your Local Music station |
 | `Ctrl+↓` | Toggle the override (see below) |
 

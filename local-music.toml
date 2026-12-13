@@ -26,3 +26,8 @@ shuffle = true
 # Show help hints such as "tune the radio wheel to your Local Music station first".
 # Set to false to hide them (confirmations like "override on" still show).
 show_hints = true
+
+# Use the game's context button (INPUT_CONTEXT) as play/pause while in a vehicle or with the override on.
+# On keyboard and mouse that control can be a key such as the right arrow (character switch), so set
+# this to false there. Controller players can leave it on.
+controller_play_pause = true

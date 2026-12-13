@@ -1,6 +1,13 @@
 # Changelog
 
-Public releases are v0.1.1, v0.1.2, v0.1.3 and v0.1.4. The four-part versions (v0.1.1.1, v0.1.2.2 and so on) are the steps in between.
+Public releases are v0.1.1, v0.1.2, v0.1.3, v0.1.4 and v0.1.5. The four-part versions (v0.1.1.1, v0.1.2.2 and so on) are the steps in between.
+
+## v0.1.5
+
+(Automatic) loads bridge, plays local music in `<gamedir>\mods\local-music\music`. `Ctrl+Up` binds to radio (may want to mute media/music), `Ctrl+Down` forces mode walking, `.` play/pause, `Shift+.` next, `Shift+,` previous, `,` stop.
+
+- The skip and stop keys moved off the arrow keys. The game uses the arrows for its own radio controls, so pressing them changed the station and stopped the music. Next is now `Shift+.` (`>`), previous is `Shift+,` (`<`), and stop is `,`. Play/pause is still `.`. `Ctrl+Up` and `Ctrl+Down` are unchanged.
+- New `controller_play_pause` setting (on by default) and a "Context button plays/pauses" switch in the settings panel. The mod treats the game's context control (`INPUT_CONTEXT`) as a play/pause button. On keyboard and mouse that control can be a key, such as the right arrow (character switch), so pressing it paused and resumed the music. Turn the setting off to ignore it.
 
 ## v0.1.4
 

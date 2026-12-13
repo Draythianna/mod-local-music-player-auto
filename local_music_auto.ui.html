@@ -355,6 +355,17 @@
 
       <div class="toggle-row">
         <div class="toggle-copy">
+          <strong>Context button plays/pauses</strong>
+          <span>Use the game's context button as play/pause. Turn off on keyboard and mouse if a key like the right arrow pauses the music.</span>
+        </div>
+        <label class="switch">
+          <input id="controller_play_pause" type="checkbox" checked />
+          <span class="track"><span class="thumb"></span></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-copy">
           <strong>Show help hints</strong>
           <span>Hints like "tune the radio wheel to your station first" when a music key does nothing</span>
         </div>
@@ -422,6 +433,7 @@
     $("show_now_playing").checked = parseBool(mod.show_now_playing, true);
     $("shuffle").checked = parseBool(mod.shuffle, true);
     $("show_hints").checked = parseBool(mod.show_hints, true);
+    $("controller_play_pause").checked = parseBool(mod.controller_play_pause, true);
     const mode = String(mod.mode || "station").trim().toLowerCase();
     $("mode").value = mode === "off" ? "off" : "station";
     $("station_hash").value = mod.station_hash !== undefined && mod.station_hash !== null ? String(mod.station_hash) : "";
@@ -434,6 +446,7 @@
       show_now_playing: $("show_now_playing").checked,
       shuffle: $("shuffle").checked,
       show_hints: $("show_hints").checked,
+      controller_play_pause: $("controller_play_pause").checked,
       mode: $("mode").value,
     };
     const h = $("station_hash").value.trim();
