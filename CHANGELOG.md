@@ -2,6 +2,14 @@
 
 Public releases are v0.1.1, v0.1.2, v0.1.3, v0.1.4 and v0.1.5. The four-part versions (v0.1.1.1, v0.1.2.2 and so on) are the steps in between.
 
+## v0.1.6
+
+- **Cross-launcher (`viper.exe` & `viper.asi` inside VODKA / VIctory / Darner / external launchers) multi-root discovery**:
+  - Automatically discovers your bridge folder (`run_bridge.bat` / `game.pid`) and music folder (`mods\local-music\music`) across the process executable directory, runtime command-line game directory, VIper Launcher's saved game directory (`.viper-update-state.toml` / launcher configs), `%VIPER_HOME%` / `%LOCALAPPDATA%\VIper`, `%VIPER_MODS_DIR%`, and the current working directory.
+  - Prioritizes the first root that actually contains audio tracks (`.mp3`, `.wav`, `.wma`), then the first existing folder, then a writable default, and logs the resolved path and all searched roots.
+  - Passes the resolved `music_dir=` to `local-music-bridge.py` via `config.txt` (with matching multi-root fallback discovery inside the bridge script and safe scanning for paths containing brackets).
+- Added an optional **Music folder** setting (`music_folder`) in `local_music_auto.ui.html` so you can point directly to any custom folder on your PC (or leave blank for automatic discovery).
+
 ## v0.1.5
 
 (Automatic) loads bridge, plays local music in `<gamedir>\mods\local-music\music`. `Ctrl+Up` binds to radio (may want to mute media/music), `Ctrl+Down` forces mode walking, `.` play/pause, `Shift+.` next, `Shift+,` previous, `,` stop.

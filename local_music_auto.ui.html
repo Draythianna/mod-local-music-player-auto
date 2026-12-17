@@ -401,11 +401,16 @@
           <input id="station_hash" type="text" placeholder="0x00000000 (bind in-game with Ctrl+Up)" />
         </div>
       </div>
+
+      <div class="field">
+        <label for="music_folder">Music folder (optional)</label>
+        <input id="music_folder" type="text" placeholder="Auto (mods\local-music\music) or full path e.g. D:\Music" />
+      </div>
     </div>
 
     <div class="hint-bar">
       <span>Changes apply the next time the game starts.</span>
-      <span>Put your MP3s in <code>mods\local-music\music</code></span>
+      <span>Auto-scans <code>mods\local-music\music</code> in your game, runtime, or <code>%LOCALAPPDATA%\VIper</code> folder.</span>
     </div>
 
     <div class="footer">
@@ -437,6 +442,7 @@
     const mode = String(mod.mode || "station").trim().toLowerCase();
     $("mode").value = mode === "off" ? "off" : "station";
     $("station_hash").value = mod.station_hash !== undefined && mod.station_hash !== null ? String(mod.station_hash) : "";
+    $("music_folder").value = mod.music_folder !== undefined && mod.music_folder !== null ? String(mod.music_folder) : "";
   }
 
   $("saveBtn").addEventListener("click", () => {
@@ -451,6 +457,8 @@
     };
     const h = $("station_hash").value.trim();
     if (h) mod.station_hash = h;
+    const mf = $("music_folder").value.trim();
+    if (mf) mod.music_folder = mf;
     window.viperMod.saveParsed({ mod });
     const st = $("status");
     st.textContent = "Settings applied!";

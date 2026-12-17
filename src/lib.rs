@@ -15,9 +15,11 @@
 //! playing a game station (on foot, or in a vehicle with the wheel on OFF or your music slot).
 //! Tuning to a real game station cancels the override, so the two never overlap.
 
-#![no_std]
+#![cfg_attr(not(test), no_std)]
 
 extern crate alloc;
+
+mod paths;
 
 use alloc::format;
 use alloc::rc::Rc;
@@ -31,6 +33,7 @@ use viper::controls::{self, Control};
 use viper::host;
 use viper::{Chord, Flow, Game, GameEvent, Key, Mod};
 
+#[cfg(not(test))]
 viper::register!(register);
 
 const CMD_FILE: &str = "cmd.txt";
@@ -90,8 +93,6 @@ const EMBEDDED: [(&str, &[u8]); 3] = [
     ("README-local-music.md", README_MD),
 ];
 
-/// Folder of this mod under the game folder; the bridge uses the same path.
-const MOD_SUBDIR: &str = "mods\\local-music";
 /// Named mutex the bridge holds while it runs (see `local-music-bridge.py`).
 const BRIDGE_MUTEX: &str = "Local\\GTA6LocalMusicBridge";
 
@@ -134,7 +135,6 @@ struct ProcessInformation {
 type OpenMutexWFn = unsafe extern "system" fn(u32, i32, *const u16) -> Handle;
 type GetCurrentProcessIdFn = unsafe extern "system" fn() -> u32;
 type CloseHandleFn = unsafe extern "system" fn(Handle) -> i32;
-type GetCurrentDirectoryWFn = unsafe extern "system" fn(u32, *mut u16) -> u32;
 type CreateProcessWFn = unsafe extern "system" fn(
     *const u16,
     *mut u16,
@@ -188,27 +188,18 @@ fn bridge_running() -> Option<bool> {
     }
 }
 
-/// The game's current directory (VIper's launcher makes the game folder current).
-fn game_dir() -> Option<String> {
-    unsafe {
-        let get: GetCurrentDirectoryWFn = kernel32("GetCurrentDirectoryW")?;
-        let mut buf = [0u16; 520];
-        let n = get(buf.len() as u32, buf.as_mut_ptr()) as usize;
-        if n == 0 || n >= buf.len() {
-            return None;
-        }
-        Some(String::from_utf16_lossy(&buf[..n]))
-    }
-}
-
 /// Starts `run_bridge.bat`, in its own console window or (`hide`) with no window at all. Returns whether the process was created.
-fn start_bridge(hide: bool) -> bool {
-    let Some(game) = game_dir() else {
-        viper::log!("local-music: could not read the game folder");
+#[cfg(not(test))]
+fn start_bridge(hide: bool, expected_pid: Option<u32>) -> bool {
+    let (mod_dir, searched) = paths::resolve_mod_dir_for_bridge(expected_pid);
+    let Some(dir) = mod_dir else {
+        viper::log!(
+            "local-music: could not locate run_bridge.bat (searched: {})",
+            searched.join(" | ")
+        );
         return false;
     };
-    let dir = format!("{}\\{}", game, MOD_SUBDIR);
-    let bat = format!("{}\\run_bridge.bat", dir);
+    let bat = paths::join_path(&dir, "run_bridge.bat");
     let mut cmdline = wide(&format!(
         "cmd.exe /c \"\"{}\"{}\"",
         bat,
@@ -245,36 +236,64 @@ fn start_bridge(hide: bool) -> bool {
             close(pi.thread);
         }
     }
-    viper::log!("local-music: started the bridge");
+    viper::log!("local-music: started the bridge from {}", dir);
     true
 }
 
+#[cfg(test)]
+fn start_bridge(_hide: bool, _expected_pid: Option<u32>) -> bool {
+    false
+}
+
 /// Extracts the embedded files and, unless a bridge is already running, starts one.
-fn ensure_bridge(g: &Game<'_>, launch: bool, hide: bool, shuffle: bool) {
+fn ensure_bridge(g: &Game<'_>, launch: bool, hide: bool, shuffle: bool, music_folder: &str) {
     install_bridge_files(g);
-    write_game_pid(g);
+    let pid = write_game_pid(g);
+    #[cfg(not(test))]
+    let resolved_music = {
+        let res = paths::resolve_music_dir(music_folder);
+        viper::log!(
+            "local-music: music dir = {} ({}); searched: {}",
+            res.path,
+            res.reason,
+            res.searched.join(" | ")
+        );
+        res.path
+    };
+    #[cfg(test)]
+    let resolved_music = music_folder.to_string();
+
     // The bridge reads this (and re-reads it when it changes).
-    let _ = g.write_mod_file("config.txt", format!("shuffle={}\n", if shuffle { 1 } else { 0 }).as_bytes());
+    let cfg_body = format!(
+        "shuffle={}\nmusic_dir={}\n",
+        if shuffle { 1 } else { 0 },
+        resolved_music
+    );
+    let _ = g.write_mod_file("config.txt", cfg_body.as_bytes());
     if !launch {
         return;
     }
     match bridge_running() {
         Some(true) => viper::log!("local-music: bridge already running"),
         Some(false) => {
-            let _ = start_bridge(hide);
+            let _ = start_bridge(hide, pid);
         }
         None => viper::log!("local-music: could not check for a running bridge; not starting one"),
     }
 }
 
 /// Tells the bridge which process to watch so it can exit when the game does.
-fn write_game_pid(g: &Game<'_>) {
+fn write_game_pid(g: &Game<'_>) -> Option<u32> {
     let pid = unsafe { kernel32::<GetCurrentProcessIdFn>("GetCurrentProcessId").map(|f| f()) };
     match pid {
         Some(pid) if pid != 0 => {
             let _ = g.write_mod_file("game.pid", format!("{}\n", pid).as_bytes());
+            Some(pid)
         }
-        _ => viper::log!("local-music: could not read the game's process id; the bridge will not exit with the game"),
+        _ => {
+            viper::log!("local-music: could not read the game's process id; the bridge will not exit with the game");
+            None
+        }
     }
 }
 
@@ -336,6 +355,8 @@ struct Shared {
     controller_play_pause: bool,
     /// Manual override: play outside the radio wheel unless a game station is playing.
     override_on: bool,
+    /// Optional custom music folder (absolute path or relative subpath; empty = auto multi-root).
+    music_folder: String,
 }
 
 impl Shared {
@@ -355,6 +376,7 @@ impl Shared {
             show_hints: true,
             controller_play_pause: false,
             override_on: false,
+            music_folder: String::new(),
         }
     }
 
@@ -383,6 +405,9 @@ impl Shared {
         }
         if let Some(b) = s.get_bool("controller_play_pause") {
             self.controller_play_pause = b;
+        }
+        if let Some(dir) = s.get("music_folder") {
+            self.music_folder = dir.trim().to_string();
         }
     }
 
@@ -616,7 +641,7 @@ fn register(m: &mut Mod) {
             {
                 let mut st = s.borrow_mut();
                 st.load_settings(g);
-                ensure_bridge(g, st.launch_bridge, st.hide_terminal, st.shuffle);
+                ensure_bridge(g, st.launch_bridge, st.hide_terminal, st.shuffle, &st.music_folder);
                 st.poll_radio(g);
                 // The bridge outlives the game: make sure it isn't still playing from last time
                 // when the radio isn't selected.
